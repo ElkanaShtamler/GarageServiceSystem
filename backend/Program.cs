@@ -1,17 +1,33 @@
+using GarageService.Api.Auth;
 using GarageService.Api.Data;
+using GarageService.Api.Middleware;
+using GarageService.Api.Validation;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
+var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]
+    ?? throw new InvalidOperationException("'Cors:FrontendOrigin' is not configured.");
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
-builder.Services.AddControllers();
+builder.Services.AddCookieJwtAuthentication(builder.Configuration);
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(frontendOrigin)
+    .WithMethods("GET", "POST")
+    .WithHeaders("Content-Type")
+    .AllowCredentials()));
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+    options.InvalidModelStateResponseFactory = ValidationErrorFactory.Create);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+await DbInitializer.InitializeAsync(app.Services);
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -19,6 +35,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

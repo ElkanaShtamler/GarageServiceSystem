@@ -1,0 +1,2 @@
+# Never convert line endings in the committed SQLite database
+*.db binary
