@@ -4,16 +4,24 @@
 
 ## Run locally
 
+Requires the .NET SDK 8 or later (with the .NET 8 runtime) and Node.js 22.12 or later.
+
+Terminal 1, the API:
+
 ```powershell
 cd backend
 dotnet run        # http://localhost:5142, Swagger at /swagger
 ```
+
+Terminal 2, the frontend:
 
 ```powershell
 cd frontend
 npm install
 npm run dev       # http://localhost:5173
 ```
+
+Open http://localhost:5173 and log in with the test user below. Vite forwards `/api` to the API, so both must run.
 
 ## Test user
 

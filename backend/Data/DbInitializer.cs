@@ -6,10 +6,6 @@ namespace GarageService.Api.Data;
 /// <summary>Applies migrations and fills an empty database with fictional sample data.</summary>
 public static class DbInitializer
 {
-    // A 1x1 pixel image, not a real signature.
-    private const string DummySignature =
-        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-
     public static async Task InitializeAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -55,7 +51,7 @@ public static class DbInitializer
                 Trim = "Sun",
                 FaultDescription = "רעש חריקה מהגלגלים הקדמיים בזמן בלימה.",
                 TreatmentDetails = "הוחלפו רפידות הבלם הקדמיות, נוקו הקליפרים ובוצעה נסיעת מבחן תקינה.",
-                SignatureBase64 = DummySignature,
+                SignatureBase64 = SampleSignature.PngDataUrl,
                 CreatedAt = now.AddDays(-12),
                 CreatedByUser = admin
             },
@@ -70,7 +66,7 @@ public static class DbInitializer
                 Trim = "Elite",
                 FaultDescription = "המזגן אינו מקרר ומופיעה התראת מערכת בלוח המחוונים.",
                 TreatmentDetails = "אותרה דליפה בצינור המזגן, הוחלף הצינור ובוצע מילוי גז מחדש.",
-                SignatureBase64 = DummySignature,
+                SignatureBase64 = SampleSignature.PngDataUrl,
                 CreatedAt = now.AddDays(-7),
                 CreatedByUser = admin
             },
@@ -85,7 +81,7 @@ public static class DbInitializer
                 Trim = "Spirit",
                 FaultDescription = "הרכב מתקשה להניע בבוקר ותאורת הלוח נחלשת.",
                 TreatmentDetails = "נבדקה מערכת הטעינה, הוחלף המצבר ונוקו קטבי החיבור.",
-                SignatureBase64 = DummySignature,
+                SignatureBase64 = SampleSignature.PngDataUrl,
                 CreatedAt = now.AddDays(-3),
                 CreatedByUser = admin
             },
@@ -100,7 +96,7 @@ public static class DbInitializer
                 Trim = "Ambition",
                 FaultDescription = "טיפול תקופתי של 90,000 ק\"מ ונורית שמן דולקת לסירוגין.",
                 TreatmentDetails = "הוחלפו שמן מנוע, מסנן שמן ומסנן אוויר. הוחלף חיישן לחץ השמן ואופסה התראת הטיפול.",
-                SignatureBase64 = DummySignature,
+                SignatureBase64 = SampleSignature.PngDataUrl,
                 CreatedAt = now.AddDays(-1),
                 CreatedByUser = admin
             });
