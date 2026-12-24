@@ -31,6 +31,7 @@ On startup the API applies migrations, and seeds the data only if there are no u
 | JWT signing key (at least 32 bytes) | `Jwt__Key` | `appsettings.Development.json` |
 | Password of the seeded `admin` user | `Seed__AdminPassword` | `appsettings.Development.json` |
 | Allowed frontend origin | `Cors__FrontendOrigin` | `appsettings.json` |
+| Ministry of Transport registry (data.gov.il, no key needed) | `VehicleRegistry__SearchUrl`, `VehicleRegistry__ResourceId`, `VehicleRegistry__TimeoutSeconds` | `appsettings.json` |
 | SQLite connection string | `ConnectionStrings__Default` | `appsettings.json` |
 
 The key and password in `appsettings.Development.json` are for local development only and are public in this repo.
@@ -49,6 +50,7 @@ All endpoints except login and logout require authentication.
 | GET | `/api/services` | List, newest first. Optional filters: `licensePlate`, `manufacturer`, `fault` |
 | GET | `/api/services/{id}` | One record, including the signature |
 | POST | `/api/services` | Create a record |
+| GET | `/api/vehicles/{licensePlate}` | Vehicle details from the Ministry of Transport registry |
 
 ## Database migrations
 
