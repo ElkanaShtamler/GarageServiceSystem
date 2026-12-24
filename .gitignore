@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Node
+node_modules/
+dist/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# SQLite temporary files (the .db file itself is committed)
+*.db-shm
+*.db-wal
+*.db-journal
