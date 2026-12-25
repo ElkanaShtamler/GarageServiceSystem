@@ -100,15 +100,11 @@ npm run dev       # http://localhost:5173
 
 ## פריסה לענן (הדגמה)
 
-**API ב-Render:** יוצרים Web Service מסוג Docker עם `Root Directory` = `backend`, ומגדירים:
+**API ב-Render:** יוצרים Web Service מסוג Docker עם `Root Directory` = `backend`, ומגדירים ב-`Jwt__Key` מפתח אקראי חדש, לא מפתח הפיתוח.
 
-| משתנה | ערך |
-| --- | --- |
-| `Jwt__Key` | מפתח אקראי חדש, לא מפתח הפיתוח |
-| `Cors__FrontendOrigin` | כתובת האתר ב-Vercel |
-| `Auth__UseCrossSiteCookies` | `true` |
+**Frontend ב-Vercel:** מייבאים את ה-repository עם `Root Directory` = `frontend`. הקובץ `frontend/vercel.json` מעביר את <code dir="ltr">/api</code> לשרת ב-Render, ולכן הדפדפן פונה לאתר אחד בלבד והעוגייה נשארת `SameSite=Lax`. בפריסה אחרת יש לעדכן בו את כתובת השרת.
 
-**Frontend ב-Vercel:** מייבאים את ה-repository עם `Root Directory` = `frontend`, ומגדירים את `VITE_API_URL` לכתובת ה-API כולל <code dir="ltr">/api</code>. שינוי בערך הזה דורש פריסה מחדש.
+**חלופה ללא העברה דרך Vercel:** מגדירים את `VITE_API_URL` ב-Vercel, ואת `Auth__UseCrossSiteCookies=true` ו-`Cors__FrontendOrigin` ב-Render. דפדפנים שחוסמים עוגיות בין אתרים עלולים למנוע אז את ההתחברות.
 
 בשירות ללא דיסק קבוע מסד הנתונים חוזר לנתוני הדוגמה בכל הפעלה מחדש. סיסמאות הבדיקה גלויות לכול, ולכן אין להזין נתונים אמיתיים.
 
