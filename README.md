@@ -4,6 +4,8 @@
 
 ‏Web API ב-‎.NET 8 עם SQLite, וממשק משתמש בעברית ב-React 18 ‏(Vite, TypeScript).
 
+**מערכת פעילה:** https://garage-service-system-red.vercel.app (הכניסה הראשונה עשויה לקחת כדקה, כי השרת החינמי נרדם)
+
 ## הרצה מקומית
 
 נדרשים ‎.NET SDK בגרסה 8 ומעלה (כולל סביבת הריצה של ‎.NET 8) ו-Node.js בגרסה 22.12 ומעלה.
