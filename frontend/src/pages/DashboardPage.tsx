@@ -70,7 +70,7 @@ export function DashboardPage() {
   return (
     <>
       <div className="page__header">
-        <h1>דשבורד מנהל</h1>
+        <h1>{isManager ? 'דשבורד מנהל' : 'דשבורד טכנאי'}</h1>
         <Link to="/intake" className="button button--primary">
           קליטת רכב חדש
         </Link>

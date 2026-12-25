@@ -7,6 +7,7 @@ import { TextField } from './Field'
 import { ManualEntryBadge } from './ManualEntryBadge'
 import { PlateBadge } from './PlateBadge'
 import { Spinner } from './Spinner'
+import { VehicleHistory } from './VehicleHistory'
 import { VehicleSummary } from './VehicleSummary'
 
 /** The vehicle part of a new service record. The year is text because it can come from an input. */
@@ -126,7 +127,12 @@ export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStep
       </form>
 
       {loading && <Spinner label="מחפש במאגר משרד התחבורה..." />}
-      {lookup.status === 'found' && <VehicleSummary vehicle={lookup.vehicle} />}
+      {lookup.status === 'found' && (
+        <>
+          <VehicleSummary vehicle={lookup.vehicle} />
+          <VehicleHistory licensePlate={lookup.vehicle.licensePlate} />
+        </>
+      )}
       {lookup.status === 'failed' && (
         <div className="alert alert--error" role="alert">
           <p>{lookup.message}</p>

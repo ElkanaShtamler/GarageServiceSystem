@@ -156,6 +156,11 @@
   color: var(--success);
 }
 
+.alert--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
 .status {
   display: inline-block;
   justify-self: start;

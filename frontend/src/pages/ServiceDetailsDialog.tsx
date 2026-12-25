@@ -6,6 +6,7 @@ import { DetailsList } from '../components/DetailsList'
 import { ErrorState } from '../components/ErrorState'
 import { ManualEntryBadge } from '../components/ManualEntryBadge'
 import { PlateBadge } from '../components/PlateBadge'
+import { RelatedServices } from '../components/RelatedServices'
 import { Spinner } from '../components/Spinner'
 import { useAsync } from '../hooks/useAsync'
 import { formatDateTime } from '../utils/dates'
@@ -25,12 +26,19 @@ export function ServiceDetailsDialog() {
     if (!dialog.open) dialog.showModal()
   }, [])
 
+  // Moving to another record of the same vehicle keeps the dialog open, so start again from its top.
+  useEffect(() => {
+    dialogRef.current!.scrollTo(0, 0)
+    dialogRef.current!.focus()
+  }, [id])
+
   const close = () => dialogRef.current?.close()
 
   return (
     <dialog
       ref={dialogRef}
       className="dialog"
+      tabIndex={-1}
       aria-labelledby="dialog-title"
       onClose={() => navigate('/dashboard')}
       onClick={(event) => {
@@ -46,8 +54,8 @@ export function ServiceDetailsDialog() {
         </header>
         {record.loading && <Spinner label="טוען פרטי טיפול..." />}
         {record.error && <ErrorState message={record.error} onRetry={record.retry} />}
-        {record.data && <Details record={record.data} />}
-        {record.data && onDelete && (
+        {!record.loading && record.data && <Details record={record.data} />}
+        {!record.loading && record.data && onDelete && (
           <div className="dialog__actions">
             <button type="button" className="button button--danger-quiet" onClick={() => onDelete(record.data!)}>
               מחיקת טיפול
@@ -90,6 +98,7 @@ function Details({ record }: { record: ServiceRecordDetails }) {
         <h3>חתימה</h3>
         <img className="signature-image" src={record.signatureBase64} alt="חתימת הלקוח" />
       </section>
+      <RelatedServices record={record} />
     </>
   )
 }

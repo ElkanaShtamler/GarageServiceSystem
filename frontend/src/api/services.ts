@@ -15,6 +15,13 @@ export function getServices(filters?: ServiceFilters, signal?: AbortSignal) {
   return request<ServiceRecordListItem[]>(`/services?${params}`, { signal })
 }
 
+/** All records of one vehicle, newest first. */
+export async function getVehicleHistory(licensePlate: string, signal?: AbortSignal) {
+  const records = await getServices({ licensePlate, manufacturer: '', fault: '' }, signal)
+  // The API filter also matches part of a plate: 1122334 finds 11223344, which is another vehicle.
+  return records.filter((record) => record.licensePlate === licensePlate)
+}
+
 export const getService = (id: number, signal?: AbortSignal) =>
   request<ServiceRecordDetails>(`/services/${id}`, { signal })
 
