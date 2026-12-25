@@ -6,7 +6,6 @@ import { useAuth } from '../auth/AuthContext'
 import { DeleteServiceDialog } from '../components/DeleteServiceDialog'
 import { ErrorState } from '../components/ErrorState'
 import { TextField } from '../components/Field'
-import { ManufacturerChart } from '../components/ManufacturerChart'
 import { ServiceList } from '../components/ServiceList'
 import { Spinner } from '../components/Spinner'
 import { useAsync } from '../hooks/useAsync'
@@ -89,14 +88,6 @@ export function DashboardPage() {
       )}
 
       <Kpis records={all.data} />
-
-      <ManufacturerChart
-        // While a search is running, keep showing the previous data instead of flashing an empty chart.
-        records={list.loading ? (list.data ?? all.data) : list.data}
-        allRecords={all.data}
-        isFiltered={isFiltered}
-        loading={list.loading}
-      />
 
       <section className="card" aria-label="רשימת טיפולים">
         <div className="filters" role="search">
