@@ -13,6 +13,8 @@ export class ApiError extends Error {
   }
 }
 
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '/api'
+
 const GENERIC_ERROR = 'אירעה שגיאה בשרת. יש לנסות שוב מאוחר יותר'
 const NETWORK_ERROR = 'לא ניתן להתחבר לשרת. יש לבדוק את החיבור ולנסות שוב'
 
@@ -38,7 +40,7 @@ interface RequestOptions {
 export async function request<T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_URL}${path}`, {
       method,
       signal,
       credentials: 'include',

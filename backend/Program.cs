@@ -9,7 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
-var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]
+// Browsers send the origin without a trailing slash, so one in the setting would never match.
+var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]?.TrimEnd('/')
     ?? throw new InvalidOperationException("'Cors:FrontendOrigin' is not configured.");
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));

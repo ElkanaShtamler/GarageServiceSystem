@@ -51,6 +51,8 @@ npm run dev       # http://localhost:5173
 | הסיסמה של משתמש הבדיקה `admin` | `Seed__AdminPassword` | `appsettings.Development.json` |
 | הסיסמה של משתמש הבדיקה `tech` (לא חובה; בלעדיה המשתמש לא נוצר) | `Seed__TechnicianPassword` | `appsettings.Development.json` |
 | כתובת ה-Frontend המורשית (CORS) | `Cors__FrontendOrigin` | `appsettings.json` |
+| עוגיית הזדהות כשה-Frontend וה-API באתרים שונים (ברירת מחדל: `false`) | `Auth__UseCrossSiteCookies` | `appsettings.json` |
+| כתובת ה-API המלאה, כולל <code dir="ltr">/api</code>, בזמן בניית ה-Frontend (לא חובה) | `VITE_API_URL` | לא מוגדר: <code dir="ltr">/api</code> באותו אתר |
 | מאגר משרד התחבורה (data.gov.il, ללא צורך במפתח) | `VehicleRegistry__SearchUrl`, `VehicleRegistry__ResourceId`, `VehicleRegistry__TimeoutSeconds` | `appsettings.json` |
 | מחרוזת החיבור ל-SQLite | `ConnectionStrings__Default` | `appsettings.json` |
 
@@ -95,6 +97,20 @@ npm run dev       # http://localhost:5173
 - הרכב נמצא: נשמרים הפרטים מהמאגר, ולא אלה שנשלחו בבקשה.
 - הרכב לא נמצא, או שחסרים בו פרטים: הטיפול לא נשמר (422).
 - המאגר אינו זמין: נשמרת רק רשומה שסומנה כהזנה ידנית. אחרת הטיפול לא נשמר (502 או 504).
+
+## פריסה לענן (הדגמה)
+
+**API ב-Render:** יוצרים Web Service מסוג Docker עם `Root Directory` = `backend`, ומגדירים:
+
+| משתנה | ערך |
+| --- | --- |
+| `Jwt__Key` | מפתח אקראי חדש, לא מפתח הפיתוח |
+| `Cors__FrontendOrigin` | כתובת האתר ב-Vercel |
+| `Auth__UseCrossSiteCookies` | `true` |
+
+**Frontend ב-Vercel:** מייבאים את ה-repository עם `Root Directory` = `frontend`, ומגדירים את `VITE_API_URL` לכתובת ה-API כולל <code dir="ltr">/api</code>. שינוי בערך הזה דורש פריסה מחדש.
+
+בשירות ללא דיסק קבוע מסד הנתונים חוזר לנתוני הדוגמה בכל הפעלה מחדש. סיסמאות הבדיקה גלויות לכול, ולכן אין להזין נתונים אמיתיים.
 
 ## מיגרציות של מסד הנתונים
 

@@ -1,0 +1,7 @@
+bin/
+obj/
+Dockerfile
+.dockerignore
+Properties/
+# Public development secrets must not reach a deployed image.
+appsettings.Development.json
