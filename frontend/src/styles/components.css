@@ -48,6 +48,25 @@
   background: var(--background);
 }
 
+.button--danger {
+  background: var(--error);
+  color: #fff;
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--error-dark);
+}
+
+.button--danger-quiet {
+  padding-inline: 0.75rem;
+  background: transparent;
+  color: var(--error);
+}
+
+.button--danger-quiet:hover {
+  background: var(--error-soft);
+}
+
 .button--on-dark {
   background: transparent;
   border-color: rgb(255 255 255 / 45%);
@@ -132,7 +151,15 @@
   color: var(--error);
 }
 
+.alert--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
 .status {
+  display: inline-block;
+  justify-self: start;
+  white-space: nowrap;
   padding: 0.15rem 0.7rem;
   border-radius: 99px;
   font-size: 0.875rem;
@@ -142,6 +169,11 @@
 .status--success {
   background: var(--success-soft);
   color: var(--success);
+}
+
+.status--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .status--error {

@@ -105,12 +105,21 @@
   gap: 0.75rem;
 }
 
+.services-cards li {
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.services-cards .button {
+  justify-self: end;
+  margin: 0 0.4rem 0.4rem;
+}
+
 .services-cards a {
   display: grid;
   gap: 0.35rem;
   padding: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
   color: inherit;
   text-decoration: none;
 }
@@ -184,6 +193,17 @@
   justify-content: space-between;
 }
 
+.dialog--confirm {
+  width: min(100% - 1.5rem, 27rem);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.75rem;
+}
+
 .long-text {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -201,7 +221,8 @@
 
 /* Vehicle intake */
 .intake,
-.intake form:not(.lookup) {
+.intake form:not(.lookup),
+.steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
@@ -210,6 +231,22 @@
 .intake {
   width: min(100%, 48rem);
   margin-inline: auto;
+}
+
+.steps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.steps:disabled {
+  opacity: 0.55;
+}
+
+/* A disabled fieldset does not block a canvas by itself. */
+.steps:disabled canvas {
+  pointer-events: none;
 }
 
 .step h2 {

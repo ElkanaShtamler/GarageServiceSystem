@@ -33,6 +33,12 @@ namespace GarageService.Api.Data.Migrations
                     b.Property<int>("CreatedByUserId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DeletedByUserId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("FaultDescription")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -41,6 +47,12 @@ namespace GarageService.Api.Data.Migrations
                     b.Property<string>("FuelType")
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsManuallyEntered")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("LicensePlate")
                         .IsRequired()
@@ -78,6 +90,8 @@ namespace GarageService.Api.Data.Migrations
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("DeletedByUserId");
 
                     b.HasIndex("LicensePlate");
 
@@ -129,7 +143,14 @@ namespace GarageService.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("GarageService.Api.Models.User", "DeletedByUser")
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("DeletedByUser");
                 });
 #pragma warning restore 612, 618
         }

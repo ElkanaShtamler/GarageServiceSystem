@@ -14,10 +14,11 @@ var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"]
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddCookieJwtAuthentication(builder.Configuration);
+builder.Services.AddLoginRateLimiter();
 builder.Services.AddVehicleLookup(builder.Configuration);
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(frontendOrigin)
-    .WithMethods("GET", "POST")
+    .WithMethods("GET", "POST", "DELETE")
     .WithHeaders("Content-Type")
     .AllowCredentials()));
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
@@ -38,6 +39,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

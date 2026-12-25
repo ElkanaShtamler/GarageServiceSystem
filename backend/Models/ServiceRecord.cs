@@ -10,6 +10,9 @@ public class ServiceRecord
     public string? Color { get; set; }
     public string? FuelType { get; set; }
     public string? Trim { get; set; }
+    /// <summary>True when the vehicle details were typed in because the registry was unavailable.</summary>
+    public bool IsManuallyEntered { get; set; }
+
     public required string FaultDescription { get; set; }
     public required string TreatmentDetails { get; set; }
 
@@ -19,4 +22,10 @@ public class ServiceRecord
     public DateTime CreatedAt { get; set; }
     public int CreatedByUserId { get; set; }
     public User? CreatedByUser { get; set; }
+
+    /// <summary>Soft delete: the row stays in the database for audit, and a global query filter hides it.</summary>
+    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
+    public int? DeletedByUserId { get; set; }
+    public User? DeletedByUser { get; set; }
 }

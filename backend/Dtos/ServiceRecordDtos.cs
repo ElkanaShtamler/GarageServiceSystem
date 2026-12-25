@@ -29,6 +29,9 @@ public class CreateServiceRecordRequest
     [StringLength(50, ErrorMessage = "רמת הגימור מוגבלת ל-50 תווים")]
     public string? Trim { get; init; }
 
+    /// <summary>True when the vehicle details were not verified against the registry.</summary>
+    public bool IsManuallyEntered { get; init; }
+
     [Required(ErrorMessage = "יש להזין תיאור תקלה")]
     [StringLength(2000, ErrorMessage = "תיאור התקלה מוגבל ל-2000 תווים")]
     public string FaultDescription { get; init; } = "";
@@ -52,6 +55,7 @@ public record ServiceRecordListItem(
     string? Color,
     string? FuelType,
     string? Trim,
+    bool IsManuallyEntered,
     string FaultDescription,
     string TreatmentDetails,
     DateTime CreatedAt,
@@ -66,6 +70,7 @@ public record ServiceRecordDetails(
     string? Color,
     string? FuelType,
     string? Trim,
+    bool IsManuallyEntered,
     string FaultDescription,
     string TreatmentDetails,
     string SignatureBase64,

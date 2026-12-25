@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useOutletContext, useParams } from 'react-router'
 import { getService } from '../api/services'
 import type { ServiceRecordDetails } from '../api/types'
 import { DetailsList } from '../components/DetailsList'
 import { ErrorState } from '../components/ErrorState'
+import { ManualEntryBadge } from '../components/ManualEntryBadge'
 import { PlateBadge } from '../components/PlateBadge'
 import { Spinner } from '../components/Spinner'
 import { useAsync } from '../hooks/useAsync'
 import { formatDateTime } from '../utils/dates'
+import type { DashboardContext } from './DashboardPage'
 
 /** Opens over the dashboard. It has its own URL, so a record can be linked to directly. */
 export function ServiceDetailsDialog() {
   const id = Number(useParams().id)
   const navigate = useNavigate()
+  const { onDelete } = useOutletContext<DashboardContext>()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const record = useAsync(useMemo(() => (signal: AbortSignal) => getService(id, signal), [id]))
 
@@ -44,6 +47,13 @@ export function ServiceDetailsDialog() {
         {record.loading && <Spinner label="טוען פרטי טיפול..." />}
         {record.error && <ErrorState message={record.error} onRetry={record.retry} />}
         {record.data && <Details record={record.data} />}
+        {record.data && onDelete && (
+          <div className="dialog__actions">
+            <button type="button" className="button button--danger-quiet" onClick={() => onDelete(record.data!)}>
+              מחיקת טיפול
+            </button>
+          </div>
+        )}
       </div>
     </dialog>
   )
@@ -52,7 +62,10 @@ export function ServiceDetailsDialog() {
 function Details({ record }: { record: ServiceRecordDetails }) {
   return (
     <>
-      <PlateBadge plate={record.licensePlate} large />
+      <div className="vehicle__header">
+        <PlateBadge plate={record.licensePlate} large />
+        {record.isManuallyEntered && <ManualEntryBadge />}
+      </div>
       <DetailsList
         items={[
           ['יצרן', record.manufacturer],

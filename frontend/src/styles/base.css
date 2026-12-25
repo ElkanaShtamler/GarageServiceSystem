@@ -11,7 +11,10 @@
   --input-border: #8593a1;
   --success: #17663f;
   --success-soft: #e3f4ea;
+  --warning: #7a4a00;
+  --warning-soft: #fff1d0;
   --error: #ab2323;
+  --error-dark: #8a1a1a;
   --error-soft: #fdecec;
   --radius: 12px;
   --shadow: 0 1px 2px rgb(23 57 92 / 6%), 0 4px 14px rgb(23 57 92 / 6%);

@@ -1,8 +1,10 @@
+export type UserRole = 'Manager' | 'Technician'
+
 export interface User {
   id: number
   username: string
   fullName: string
-  role: string
+  role: UserRole
 }
 
 export interface VehicleInfo {
@@ -28,6 +30,8 @@ export interface ServiceRecordListItem {
   color: string | null
   fuelType: string | null
   trim: string | null
+  /** True when the vehicle details were typed in and not verified against the registry. */
+  isManuallyEntered: boolean
   faultDescription: string
   treatmentDetails: string
   /** ISO 8601, UTC */

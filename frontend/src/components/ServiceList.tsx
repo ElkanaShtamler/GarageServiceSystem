@@ -1,21 +1,28 @@
 import { Link, useNavigate } from 'react-router'
 import type { ServiceRecordListItem } from '../api/types'
 import { formatDate } from '../utils/dates'
+import { ManualEntryBadge } from './ManualEntryBadge'
 import { PlateBadge } from './PlateBadge'
 
 const vehicleName = (record: ServiceRecordListItem) => `${record.manufacturer} ${record.model}`
 
+interface ServiceListProps {
+  records: ServiceRecordListItem[]
+  /** Shows a delete button on every record. Leave out when the user is not allowed to delete. */
+  onDelete?: (record: ServiceRecordListItem) => void
+}
+
 /** A table on desktop and cards on mobile. CSS shows only one of them. */
-export function ServiceList({ records }: { records: ServiceRecordListItem[] }) {
+export function ServiceList(props: ServiceListProps) {
   return (
     <>
-      <ServiceTable records={records} />
-      <ServiceCards records={records} />
+      <ServiceTable {...props} />
+      <ServiceCards {...props} />
     </>
   )
 }
 
-function ServiceTable({ records }: { records: ServiceRecordListItem[] }) {
+function ServiceTable({ records, onDelete }: ServiceListProps) {
   const navigate = useNavigate()
   return (
     <table className="services-table">
@@ -26,6 +33,7 @@ function ServiceTable({ records }: { records: ServiceRecordListItem[] }) {
           <th scope="col">רכב</th>
           <th scope="col">תקלה</th>
           <th scope="col">טופל על ידי</th>
+          {onDelete && <th scope="col">פעולות</th>}
         </tr>
       </thead>
       <tbody>
@@ -41,11 +49,17 @@ function ServiceTable({ records }: { records: ServiceRecordListItem[] }) {
             <td>
               <bdi>{vehicleName(record)}</bdi>
               <span className="muted">{record.year}</span>
+              {record.isManuallyEntered && <ManualEntryBadge />}
             </td>
             <td>
               <span className="clamp">{record.faultDescription}</span>
             </td>
             <td>{record.createdByName}</td>
+            {onDelete && (
+              <td onClick={(event) => event.stopPropagation()}>
+                <DeleteButton record={record} onDelete={onDelete} />
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -53,7 +67,7 @@ function ServiceTable({ records }: { records: ServiceRecordListItem[] }) {
   )
 }
 
-function ServiceCards({ records }: { records: ServiceRecordListItem[] }) {
+function ServiceCards({ records, onDelete }: ServiceListProps) {
   return (
     <ul className="services-cards">
       {records.map((record) => (
@@ -66,11 +80,26 @@ function ServiceCards({ records }: { records: ServiceRecordListItem[] }) {
             <strong>
               <bdi>{vehicleName(record)}</bdi>, {record.year}
             </strong>
+            {record.isManuallyEntered && <ManualEntryBadge />}
             <span className="clamp">{record.faultDescription}</span>
             <span className="muted">טופל על ידי {record.createdByName}</span>
           </Link>
+          {onDelete && <DeleteButton record={record} onDelete={onDelete} />}
         </li>
       ))}
     </ul>
+  )
+}
+
+function DeleteButton({ record, onDelete }: { record: ServiceRecordListItem } & Required<Pick<ServiceListProps, 'onDelete'>>) {
+  return (
+    <button
+      type="button"
+      className="button button--danger-quiet"
+      aria-label={`מחיקת טיפול, רכב ${record.licensePlate}`}
+      onClick={() => onDelete(record)}
+    >
+      מחיקת טיפול
+    </button>
   )
 }

@@ -4,6 +4,7 @@ using GarageService.Api.Dtos;
 using GarageService.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarageService.Api.Controllers;
@@ -18,6 +19,7 @@ public class AuthController(AppDbContext db, JwtTokenService tokens, AuthCookie 
 
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(LoginRateLimit.PolicyName)]
     public async Task<ActionResult<UserResponse>> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var user = await db.Users.AsNoTracking()

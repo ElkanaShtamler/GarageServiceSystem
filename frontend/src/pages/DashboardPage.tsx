@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useNavigate } from 'react-router'
 import { getServices } from '../api/services'
 import type { ServiceFilters, ServiceRecordListItem } from '../api/types'
+import { useAuth } from '../auth/AuthContext'
+import { DeleteServiceDialog } from '../components/DeleteServiceDialog'
 import { ErrorState } from '../components/ErrorState'
 import { TextField } from '../components/Field'
 import { ServiceList } from '../components/ServiceList'
@@ -9,6 +11,7 @@ import { Spinner } from '../components/Spinner'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounced } from '../hooks/useDebounced'
 import { isThisMonth } from '../utils/dates'
+import { formatPlate } from '../utils/licensePlate'
 
 const NO_FILTERS: ServiceFilters = { licensePlate: '', manufacturer: '', fault: '' }
 
@@ -16,7 +19,17 @@ const loadAll = (signal: AbortSignal) => getServices(undefined, signal)
 
 const hasFilters = (filters: ServiceFilters) => Object.values(filters).some((value) => value.trim() !== '')
 
+/** Shared with the details dialog, which is a child route of the dashboard. */
+export interface DashboardContext {
+  /** Asks for confirmation and deletes. Undefined when the user is not allowed to delete. */
+  onDelete?: (record: ServiceRecordListItem) => void
+}
+
 export function DashboardPage() {
+  const { isManager } = useAuth()
+  const navigate = useNavigate()
+  const [recordToDelete, setRecordToDelete] = useState<ServiceRecordListItem | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [filters, setFilters] = useState(NO_FILTERS)
   const appliedFilters = useDebounced(filters, 300)
   const isFiltered = hasFilters(appliedFilters)
@@ -31,6 +44,26 @@ export function DashboardPage() {
   )
   const list = isFiltered ? search : all
 
+  const onDelete = isManager
+    ? (record: ServiceRecordListItem) => {
+        setNotice(null)
+        setRecordToDelete(record)
+      }
+    : undefined
+
+  function refresh() {
+    all.retry()
+    search.retry()
+  }
+
+  function handleDeleted(record: ServiceRecordListItem) {
+    setRecordToDelete(null)
+    setNotice(`הטיפול ברכב ${formatPlate(record.licensePlate)} נמחק בהצלחה`)
+    refresh()
+    // Closes the details dialog if it is open. Its URL no longer exists, so it is replaced in the history.
+    navigate('/dashboard', { replace: true })
+  }
+
   const setFilter = (name: keyof ServiceFilters, value: string) =>
     setFilters((current) => ({ ...current, [name]: value }))
 
@@ -42,6 +75,15 @@ export function DashboardPage() {
           קליטת רכב חדש
         </Link>
       </div>
+
+      {notice && (
+        <div className="alert alert--success" role="status">
+          {notice}
+          <button type="button" className="button button--secondary" onClick={() => setNotice(null)}>
+            הבנתי
+          </button>
+        </div>
+      )}
 
       <Kpis records={all.data} />
 
@@ -78,14 +120,23 @@ export function DashboardPage() {
 
         {list.loading && <Spinner label="טוען טיפולים..." />}
         {list.error && <ErrorState message={list.error} onRetry={list.retry} />}
-        {!list.loading && list.data && list.data.length > 0 && <ServiceList records={list.data} />}
+        {!list.loading && list.data && list.data.length > 0 && <ServiceList records={list.data} onDelete={onDelete} />}
         {!list.loading && list.data?.length === 0 && (
           <p className="empty">{isFiltered ? 'לא נמצאו טיפולים שמתאימים לחיפוש' : 'עדיין לא נקלטו טיפולים'}</p>
         )}
       </section>
 
       {/* The record details dialog, when the URL is /dashboard/:id */}
-      <Outlet />
+      <Outlet context={{ onDelete } satisfies DashboardContext} />
+
+      {recordToDelete && (
+        <DeleteServiceDialog
+          record={recordToDelete}
+          onDeleted={() => handleDeleted(recordToDelete)}
+          onMissing={refresh}
+          onClose={() => setRecordToDelete(null)}
+        />
+      )}
     </>
   )
 }

@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setChangedUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout])
+  const value = useMemo(() => ({ user, isManager: user?.role === 'Manager', login, logout }), [user, login, logout])
 
   if (session.loading) return <Spinner label="טוען את המערכת..." fullPage />
   if (session.error) {

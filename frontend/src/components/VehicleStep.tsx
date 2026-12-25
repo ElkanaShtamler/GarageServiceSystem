@@ -4,6 +4,7 @@ import type { VehicleInfo } from '../api/types'
 import { lookupVehicle } from '../api/vehicles'
 import { isValidPlate, normalizePlate } from '../utils/licensePlate'
 import { TextField } from './Field'
+import { ManualEntryBadge } from './ManualEntryBadge'
 import { PlateBadge } from './PlateBadge'
 import { Spinner } from './Spinner'
 import { VehicleSummary } from './VehicleSummary'
@@ -17,6 +18,7 @@ export interface SelectedVehicle {
   color: string
   fuelType: string
   trim: string
+  isManuallyEntered: boolean
 }
 
 type Lookup =
@@ -24,26 +26,43 @@ type Lookup =
   | { status: 'loading' }
   | { status: 'found'; vehicle: VehicleInfo }
   | { status: 'failed'; message: string; allowManual: boolean }
-  | { status: 'manual'; message: string }
+  | { status: 'manual' }
 
 interface VehicleStepProps {
   vehicle: SelectedVehicle | null
-  errors: { vehicle?: string; licensePlate?: string; manufacturer?: string; model?: string; year?: string }
+  errors: { licensePlate?: string; manufacturer?: string; model?: string; year?: string }
   disabled: boolean
   onChange: (vehicle: SelectedVehicle | null) => void
 }
 
-const toSelected = (licensePlate: string, info?: VehicleInfo): SelectedVehicle => ({
-  licensePlate,
-  manufacturer: info?.manufacturer ?? '',
-  model: info?.model ?? '',
-  year: info?.year?.toString() ?? '',
-  color: info?.color ?? '',
-  fuelType: info?.fuelType ?? '',
-  trim: info?.trim ?? '',
+const INCOMPLETE_VEHICLE = 'הרכב נמצא, אך חסרים במאגר פרטים שנדרשים לקליטה (יצרן, דגם או שנת ייצור)'
+
+/** Statuses the API returns when the registry itself failed or timed out. Only these allow manual entry. */
+const REGISTRY_UNAVAILABLE = [502, 504]
+
+const fromRegistry = (info: VehicleInfo): SelectedVehicle => ({
+  licensePlate: info.licensePlate,
+  manufacturer: info.manufacturer ?? '',
+  model: info.model ?? '',
+  year: info.year?.toString() ?? '',
+  color: info.color ?? '',
+  fuelType: info.fuelType ?? '',
+  trim: info.trim ?? '',
+  isManuallyEntered: false,
 })
 
-/** Finds the vehicle in the registry, and falls back to manual entry when the registry cannot help. */
+const emptyManual = (licensePlate: string): SelectedVehicle => ({
+  licensePlate,
+  manufacturer: '',
+  model: '',
+  year: '',
+  color: '',
+  fuelType: '',
+  trim: '',
+  isManuallyEntered: true,
+})
+
+/** Finds the vehicle in the registry. Manual entry is offered only when the registry is unavailable. */
 export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStepProps) {
   const [plate, setPlate] = useState('')
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' })
@@ -68,22 +87,21 @@ export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStep
     setLookup({ status: 'loading' })
     try {
       const info = await lookupVehicle(licensePlate)
-      const complete = info.manufacturer && info.model && info.year
-      onChange(toSelected(licensePlate, info))
-      setLookup(
-        complete
-          ? { status: 'found', vehicle: info }
-          : { status: 'manual', message: 'חלק מפרטי הרכב חסרים במאגר. יש להשלים אותם.' },
-      )
+      if (!info.manufacturer || !info.model || !info.year) {
+        setLookup({ status: 'failed', message: INCOMPLETE_VEHICLE, allowManual: false })
+        return
+      }
+      onChange(fromRegistry(info))
+      setLookup({ status: 'found', vehicle: info })
     } catch (reason) {
-      const allowManual = !(reason instanceof ApiError && reason.status === 400)
+      const allowManual = reason instanceof ApiError && REGISTRY_UNAVAILABLE.includes(reason.status)
       setLookup({ status: 'failed', message: getErrorMessage(reason), allowManual })
     }
   }
 
   function handleManual() {
-    onChange(toSelected(normalizePlate(plate)))
-    setLookup({ status: 'manual', message: 'יש להזין את פרטי הרכב.' })
+    onChange(emptyManual(normalizePlate(plate)))
+    setLookup({ status: 'manual' })
   }
 
   return (
@@ -99,7 +117,7 @@ export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStep
           maxLength={12}
           value={plate}
           disabled={loading || disabled}
-          error={errors.vehicle ?? errors.licensePlate}
+          error={errors.licensePlate}
           onChange={(event) => handlePlateChange(event.target.value)}
         />
         <button type="submit" className="button button--primary" disabled={loading || disabled}>
@@ -123,8 +141,9 @@ export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStep
         <section className="vehicle" aria-label="הזנת פרטי הרכב">
           <header className="vehicle__header">
             <PlateBadge plate={vehicle.licensePlate} large />
-            <span className="hint">{lookup.message}</span>
+            <ManualEntryBadge />
           </header>
+          <p className="hint">המאגר אינו זמין כרגע. יש להזין את הפרטים לפי רישיון הרכב.</p>
           <ManualFields vehicle={vehicle} errors={errors} disabled={disabled} onChange={onChange} />
         </section>
       )}
@@ -133,7 +152,7 @@ export function VehicleStep({ vehicle, errors, disabled, onChange }: VehicleStep
 }
 
 function ManualFields({ vehicle, errors, disabled, onChange }: VehicleStepProps & { vehicle: SelectedVehicle }) {
-  const field = (name: keyof SelectedVehicle, maxLength: number) => ({
+  const field = (name: Exclude<keyof SelectedVehicle, 'isManuallyEntered'>, maxLength: number) => ({
     maxLength,
     disabled,
     value: vehicle[name],

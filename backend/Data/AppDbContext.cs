@@ -42,6 +42,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany()
                 .HasForeignKey(r => r.CreatedByUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            record.HasOne(r => r.DeletedByUser)
+                .WithMany()
+                .HasForeignKey(r => r.DeletedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Every query skips soft-deleted records, unless it calls IgnoreQueryFilters().
+            record.HasQueryFilter(r => !r.IsDeleted);
         });
     }
 

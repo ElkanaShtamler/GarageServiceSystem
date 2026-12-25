@@ -20,3 +20,5 @@ export const getService = (id: number, signal?: AbortSignal) =>
 
 export const createService = (body: CreateServiceRecordRequest) =>
   request<ServiceRecordDetails>('/services', { method: 'POST', body })
+
+export const deleteService = (id: number) => request<void>(`/services/${id}`, { method: 'DELETE' })

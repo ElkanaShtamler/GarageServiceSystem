@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GarageService.Api.Data;
 
-/// <summary>Applies migrations and fills an empty database with fictional sample data.</summary>
+/// <summary>Applies migrations and adds the test users and fictional sample data that are missing.</summary>
 public static class DbInitializer
 {
+    private const string TechnicianUsername = "tech";
+
     public static async Task InitializeAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -17,11 +19,39 @@ public static class DbInitializer
         // Keep all data in the single garage.db file (no separate WAL file), because the file is committed.
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=DELETE;");
 
-        if (await db.Users.AnyAsync())
+        if (!await db.Users.AnyAsync())
         {
-            return;
+            await SeedManagerAndRecordsAsync(db, configuration);
         }
 
+        // Checked separately, so that databases created before this user existed get it too.
+        if (!await db.Users.AnyAsync(u => u.Username == TechnicianUsername))
+        {
+            await SeedTechnicianAsync(db, configuration);
+        }
+    }
+
+    private static async Task SeedTechnicianAsync(AppDbContext db, IConfiguration configuration)
+    {
+        var password = configuration["Seed:TechnicianPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return; // An optional test user: without a configured password it is not created.
+        }
+
+        db.Users.Add(new User
+        {
+            Username = TechnicianUsername,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            FullName = "טכנאי בדיקה",
+            Role = UserRoles.Technician,
+            CreatedAt = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedManagerAndRecordsAsync(AppDbContext db, IConfiguration configuration)
+    {
         var password = configuration["Seed:AdminPassword"];
         if (string.IsNullOrWhiteSpace(password))
         {

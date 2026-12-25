@@ -16,6 +16,12 @@ export class ApiError extends Error {
 const GENERIC_ERROR = 'אירעה שגיאה בשרת. יש לנסות שוב מאוחר יותר'
 const NETWORK_ERROR = 'לא ניתן להתחבר לשרת. יש לבדוק את החיבור ולנסות שוב'
 
+/** Used when the response has no message of its own, for example when a proxy rejected the request. */
+const STATUS_ERRORS: Record<number, string> = {
+  403: 'אין לך הרשאה לבצע פעולה זו',
+  429: 'בוצעו יותר מדי ניסיונות. יש לנסות שוב בעוד דקה',
+}
+
 let onUnauthorized: () => void = () => {}
 
 /** Lets the auth provider react when the session is missing or has expired. */
@@ -24,7 +30,7 @@ export function setUnauthorizedHandler(handler: () => void) {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
 }
@@ -55,7 +61,8 @@ export async function request<T>(path: string, { method = 'GET', body, signal }:
 async function toApiError(response: Response): Promise<ApiError> {
   // The body is not JSON when the failure comes from a proxy and not from the API.
   const body = (await response.json().catch(() => null)) as { message?: string; errors?: FieldErrors | null } | null
-  return new ApiError(response.status, body?.message ?? GENERIC_ERROR, body?.errors ?? {})
+  const message = body?.message ?? STATUS_ERRORS[response.status] ?? GENERIC_ERROR
+  return new ApiError(response.status, message, body?.errors ?? {})
 }
 
 export function getErrorMessage(error: unknown): string {
