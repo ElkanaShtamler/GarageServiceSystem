@@ -11,6 +11,12 @@ export const formatDate = (iso: string) => dateFormat.format(new Date(iso))
 
 export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso))
 
+/** The local day as yyyy-MM-dd. `toISOString` would use UTC and could shift the day. */
+export function toIsoDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 /** Parses yyyy-MM-dd as a local day. `new Date(text)` would read it as UTC and could shift the day. */
 export function parseDay(day: string): Date {
   const [year, month, date] = day.split('-').map(Number)

@@ -6,11 +6,13 @@ import { useAuth } from '../auth/AuthContext'
 import { DeleteServiceDialog } from '../components/DeleteServiceDialog'
 import { ErrorState } from '../components/ErrorState'
 import { TextField } from '../components/Field'
+import { ManufacturerChart } from '../components/ManufacturerChart'
 import { ServiceList } from '../components/ServiceList'
 import { Spinner } from '../components/Spinner'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounced } from '../hooks/useDebounced'
 import { isThisMonth } from '../utils/dates'
+import { exportServices } from '../utils/exportServices'
 import { formatPlate } from '../utils/licensePlate'
 
 const NO_FILTERS: ServiceFilters = { licensePlate: '', manufacturer: '', fault: '' }
@@ -43,6 +45,7 @@ export function DashboardPage() {
     ),
   )
   const list = isFiltered ? search : all
+  const visibleRecords = list.loading ? null : list.data
 
   const onDelete = isManager
     ? (record: ServiceRecordListItem) => {
@@ -87,6 +90,14 @@ export function DashboardPage() {
 
       <Kpis records={all.data} />
 
+      <ManufacturerChart
+        // While a search is running, keep showing the previous data instead of flashing an empty chart.
+        records={list.loading ? (list.data ?? all.data) : list.data}
+        allRecords={all.data}
+        isFiltered={isFiltered}
+        loading={list.loading}
+      />
+
       <section className="card" aria-label="רשימת טיפולים">
         <div className="filters" role="search">
           <TextField
@@ -108,14 +119,24 @@ export function DashboardPage() {
             value={filters.fault}
             onChange={(event) => setFilter('fault', event.target.value)}
           />
-          <button
-            type="button"
-            className="button button--secondary"
-            disabled={!hasFilters(filters)}
-            onClick={() => setFilters(NO_FILTERS)}
-          >
-            נקה סינון
-          </button>
+          <div className="filters__actions">
+            <button
+              type="button"
+              className="button button--secondary"
+              disabled={!hasFilters(filters)}
+              onClick={() => setFilters(NO_FILTERS)}
+            >
+              נקה סינון
+            </button>
+            <button
+              type="button"
+              className="button button--secondary"
+              disabled={!visibleRecords?.length}
+              onClick={() => visibleRecords && exportServices(visibleRecords)}
+            >
+              ייצוא ל-CSV
+            </button>
+          </div>
         </div>
 
         {list.loading && <Spinner label="טוען טיפולים..." />}
