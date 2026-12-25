@@ -29,7 +29,10 @@ public class CreateServiceRecordRequest
     [StringLength(50, ErrorMessage = "רמת הגימור מוגבלת ל-50 תווים")]
     public string? Trim { get; init; }
 
-    /// <summary>True when the vehicle details were not verified against the registry.</summary>
+    /// <summary>
+    /// True when the vehicle details were typed in because the registry was unavailable.
+    /// The server checks the registry again and accepts this only if it is still unavailable.
+    /// </summary>
     public bool IsManuallyEntered { get; init; }
 
     [Required(ErrorMessage = "יש להזין תיאור תקלה")]

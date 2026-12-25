@@ -30,10 +30,7 @@ public class VehiclesController(IVehicleLookupService vehicles, ILogger<Vehicles
         catch (VehicleLookupException exception)
         {
             logger.LogWarning(exception, "Vehicle registry lookup failed");
-            var statusCode = exception.IsTimeout
-                ? StatusCodes.Status504GatewayTimeout
-                : StatusCodes.Status502BadGateway;
-            return StatusCode(statusCode,
+            return StatusCode(exception.StatusCode,
                 new ErrorResponse("לא ניתן להתחבר כרגע למאגר משרד התחבורה, נסה שוב בעוד רגע"));
         }
     }

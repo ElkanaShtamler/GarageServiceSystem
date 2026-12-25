@@ -12,5 +12,7 @@ public interface IVehicleLookupService
 public class VehicleLookupException(string message, bool isTimeout, Exception? innerException = null)
     : Exception(message, innerException)
 {
-    public bool IsTimeout { get; } = isTimeout;
+    /// <summary>The status to return to the client.</summary>
+    public int StatusCode { get; } =
+        isTimeout ? StatusCodes.Status504GatewayTimeout : StatusCodes.Status502BadGateway;
 }

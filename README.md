@@ -69,7 +69,7 @@ npm run dev       # http://localhost:5173
 | GET | <code dir="ltr">/api/auth/me</code> | המשתמש המחובר |
 | GET | <code dir="ltr">/api/services</code> | רשימת הטיפולים, מהחדש לישן. מסננים אופציונליים: `licensePlate`, `manufacturer`, `fault` |
 | GET | <code dir="ltr">/api/services/{id}</code> | טיפול יחיד, כולל החתימה |
-| POST | <code dir="ltr">/api/services</code> | יצירת טיפול |
+| POST | <code dir="ltr">/api/services</code> | יצירת טיפול, לאחר אימות הרכב מול המאגר |
 | DELETE | <code dir="ltr">/api/services/{id}</code> | מחיקה רכה. למנהלים בלבד (403 לאחרים) |
 | GET | <code dir="ltr">/api/vehicles/{licensePlate}</code> | פרטי הרכב ממאגר משרד התחבורה |
 
@@ -89,6 +89,12 @@ npm run dev       # http://localhost:5173
 
 פרטי הרכב מגיעים מהמאגר. הממשק מאפשר להזין אותם ידנית רק כשהמאגר אינו זמין (502 או 504),
 ולא כשמספר הרישוי לא נמצא (404). רשומות כאלה נשמרות עם `isManuallyEntered: true` ומסומנות בממשק.
+
+השרת אינו סומך על הממשק, ובודק את הרכב מול המאגר שוב בזמן השמירה:
+
+- הרכב נמצא: נשמרים הפרטים מהמאגר, ולא אלה שנשלחו בבקשה.
+- הרכב לא נמצא, או שחסרים בו פרטים: הטיפול לא נשמר (422).
+- המאגר אינו זמין: נשמרת רק רשומה שסומנה כהזנה ידנית. אחרת הטיפול לא נשמר (502 או 504).
 
 ## מיגרציות של מסד הנתונים
 

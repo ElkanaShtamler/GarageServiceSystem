@@ -2,6 +2,7 @@ using GarageService.Api.Auth;
 using GarageService.Api.Data;
 using GarageService.Api.Dtos;
 using GarageService.Api.Models;
+using GarageService.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,8 @@ namespace GarageService.Api.Controllers;
 [ApiController]
 [Route("api/services")]
 [Authorize]
-public class ServicesController(AppDbContext db) : ControllerBase
+public class ServicesController(
+    AppDbContext db, IVehicleLookupService vehicles, ILogger<ServicesController> logger) : ControllerBase
 {
     private const int MaxRequestBytes = 1_000_000;
 
@@ -59,6 +61,10 @@ public class ServicesController(AppDbContext db) : ControllerBase
         return record is null ? NotFound(new ErrorResponse("כרטיס הטיפול לא נמצא")) : record;
     }
 
+    /// <summary>
+    /// Creates a record. The vehicle is checked against the registry here too, because the client cannot be trusted:
+    /// registry details replace the submitted ones, and typed-in details are saved only while the registry is down.
+    /// </summary>
     [HttpPost]
     [RequestSizeLimit(MaxRequestBytes)]
     public async Task<ActionResult<ServiceRecordDetails>> Create(
@@ -80,6 +86,40 @@ public class ServicesController(AppDbContext db) : ControllerBase
             CreatedAt = DateTime.UtcNow,
             CreatedByUserId = User.GetUserId()
         };
+
+        try
+        {
+            var vehicle = await vehicles.FindAsync(request.LicensePlate, cancellationToken);
+            if (vehicle is null)
+            {
+                return UnprocessableEntity(
+                    new ErrorResponse("לא נמצא רכב עם מספר הרישוי שהוזן במאגר משרד התחבורה"));
+            }
+
+            if (vehicle is not { Manufacturer: { } manufacturer, Model: { } model, Year: { } year })
+            {
+                return UnprocessableEntity(
+                    new ErrorResponse("הרכב נמצא, אך חסרים במאגר פרטים שנדרשים לקליטה (יצרן, דגם או שנת ייצור)"));
+            }
+
+            record.Manufacturer = manufacturer;
+            record.Model = model;
+            record.Year = year;
+            record.Color = vehicle.Color;
+            record.FuelType = vehicle.FuelType;
+            record.Trim = vehicle.Trim;
+            record.IsManuallyEntered = false;
+        }
+        catch (VehicleLookupException exception) when (request.IsManuallyEntered)
+        {
+            logger.LogWarning(exception, "Registry unavailable, saving an unverified vehicle");
+        }
+        catch (VehicleLookupException exception)
+        {
+            logger.LogWarning(exception, "Registry unavailable, the vehicle could not be verified");
+            return StatusCode(exception.StatusCode, new ErrorResponse(
+                "לא ניתן לאמת כרגע את הרכב מול מאגר משרד התחבורה, ולכן הטיפול לא נשמר. נסה שוב בעוד רגע"));
+        }
 
         db.ServiceRecords.Add(record);
         await db.SaveChangesAsync(cancellationToken);
