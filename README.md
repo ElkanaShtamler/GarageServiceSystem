@@ -1,19 +1,27 @@
-# Garage Service Management System
+<div dir="rtl">
 
-.NET 8 Web API with SQLite, and a React 18 (Vite, TypeScript) frontend in Hebrew.
+# מערכת לניהול מוסך
 
-## Run locally
+‏Web API ב-‎.NET 8 עם SQLite, וממשק משתמש בעברית ב-React 18 ‏(Vite, TypeScript).
 
-Requires the .NET SDK 8 or later (with the .NET 8 runtime) and Node.js 22.12 or later.
+## הרצה מקומית
 
-Terminal 1, the API:
+נדרשים ‎.NET SDK בגרסה 8 ומעלה (כולל סביבת הריצה של ‎.NET 8) ו-Node.js בגרסה 22.12 ומעלה.
+
+מסוף 1, ה-API:
+
+<div dir="ltr">
 
 ```powershell
 cd backend
 dotnet run        # http://localhost:5142, Swagger at /swagger
 ```
 
-Terminal 2, the frontend:
+</div>
+
+מסוף 2, ה-Frontend:
+
+<div dir="ltr">
 
 ```powershell
 cd frontend
@@ -21,69 +29,77 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-Open http://localhost:5173 and log in with one of the test users below. Vite forwards `/api` to the API, so both must run.
+</div>
 
-## Test users
+יש לפתוח את http://localhost:5173 ולהתחבר עם אחד ממשתמשי הבדיקה שבהמשך. Vite מעביר את הבקשות ל-<code dir="ltr">/api</code> אל ה-API, ולכן שניהם צריכים לרוץ.
 
-| Username | Password | Role | Can delete records |
+## משתמשי בדיקה
+
+| שם משתמש | סיסמה | תפקיד | הרשאה למחיקת טיפולים |
 | --- | --- | --- | --- |
-| `admin` | `Garage@2026!` | Manager | Yes |
-| `tech` | `Tech@2026!` | Technician | No |
+| `admin` | <code dir="ltr">Garage@2026!</code> | מנהל (Manager) | כן |
+| `tech` | <code dir="ltr">Tech@2026!</code> | טכנאי (Technician) | לא |
 
-The database `backend/garage.db` is committed with these users and four fictional service records.
-On startup the API applies migrations, seeds `admin` and the records if there are no users, and adds `tech` if it is missing.
+מסד הנתונים `backend/garage.db` נשמר ב-repository עם המשתמשים האלה ועם ארבע רשומות טיפול בדויות.
+בעת ההפעלה ה-API מריץ את המיגרציות, יוצר את `admin` ואת הרשומות אם אין משתמשים כלל, ומוסיף את `tech` אם הוא חסר.
 
-## Configuration
+## הגדרות
 
-| Setting | Environment variable | Where the local value is |
+| הגדרה | משתנה סביבה | מיקום הערך המקומי |
 | --- | --- | --- |
-| JWT signing key (at least 32 bytes) | `Jwt__Key` | `appsettings.Development.json` |
-| Password of the seeded `admin` user | `Seed__AdminPassword` | `appsettings.Development.json` |
-| Password of the seeded `tech` user (optional, not created without it) | `Seed__TechnicianPassword` | `appsettings.Development.json` |
-| Allowed frontend origin | `Cors__FrontendOrigin` | `appsettings.json` |
-| Ministry of Transport registry (data.gov.il, no key needed) | `VehicleRegistry__SearchUrl`, `VehicleRegistry__ResourceId`, `VehicleRegistry__TimeoutSeconds` | `appsettings.json` |
-| SQLite connection string | `ConnectionStrings__Default` | `appsettings.json` |
+| מפתח החתימה של ה-JWT (לפחות 32 בתים) | `Jwt__Key` | `appsettings.Development.json` |
+| הסיסמה של משתמש הבדיקה `admin` | `Seed__AdminPassword` | `appsettings.Development.json` |
+| הסיסמה של משתמש הבדיקה `tech` (לא חובה; בלעדיה המשתמש לא נוצר) | `Seed__TechnicianPassword` | `appsettings.Development.json` |
+| כתובת ה-Frontend המורשית (CORS) | `Cors__FrontendOrigin` | `appsettings.json` |
+| מאגר משרד התחבורה (data.gov.il, ללא צורך במפתח) | `VehicleRegistry__SearchUrl`, `VehicleRegistry__ResourceId`, `VehicleRegistry__TimeoutSeconds` | `appsettings.json` |
+| מחרוזת החיבור ל-SQLite | `ConnectionStrings__Default` | `appsettings.json` |
 
-The key and passwords in `appsettings.Development.json` are for local development only and are public in this repo.
-Outside development, set your own values as environment variables; the API does not start without a signing key.
-The committed database already contains the test users, so do not use it in production.
+המפתח והסיסמאות ב-`appsettings.Development.json` מיועדים לפיתוח מקומי בלבד, והם גלויים לכול ב-repository.
+מחוץ לסביבת הפיתוח יש להגדיר ערכים משלכם במשתני סביבה. ה-API אינו עולה ללא מפתח חתימה.
+מסד הנתונים שב-repository כבר מכיל את משתמשי הבדיקה, ולכן אין להשתמש בו בסביבת ייצור.
 
 ## API
 
-All endpoints except login and logout require authentication.
+כל נקודות הקצה דורשות התחברות, מלבד ההתחברות וההתנתקות עצמן.
 
-| Method | Path | Description |
+| מתודה | נתיב | תיאור |
 | --- | --- | --- |
-| POST | `/api/auth/login` | Checks credentials and sets the HttpOnly auth cookie. Limited to 10 attempts per minute per IP (429) |
-| POST | `/api/auth/logout` | Clears the auth cookie |
-| GET | `/api/auth/me` | Current user |
-| GET | `/api/services` | List, newest first. Optional filters: `licensePlate`, `manufacturer`, `fault` |
-| GET | `/api/services/{id}` | One record, including the signature |
-| POST | `/api/services` | Create a record |
-| DELETE | `/api/services/{id}` | Soft delete. Managers only (403 for others) |
-| GET | `/api/vehicles/{licensePlate}` | Vehicle details from the Ministry of Transport registry |
+| POST | <code dir="ltr">/api/auth/login</code> | בדיקת פרטי ההתחברות ושמירת עוגיית ההזדהות (HttpOnly). מוגבל ל-10 ניסיונות בדקה לכל כתובת IP (429) |
+| POST | <code dir="ltr">/api/auth/logout</code> | מחיקת עוגיית ההזדהות |
+| GET | <code dir="ltr">/api/auth/me</code> | המשתמש המחובר |
+| GET | <code dir="ltr">/api/services</code> | רשימת הטיפולים, מהחדש לישן. מסננים אופציונליים: `licensePlate`, `manufacturer`, `fault` |
+| GET | <code dir="ltr">/api/services/{id}</code> | טיפול יחיד, כולל החתימה |
+| POST | <code dir="ltr">/api/services</code> | יצירת טיפול |
+| DELETE | <code dir="ltr">/api/services/{id}</code> | מחיקה רכה. למנהלים בלבד (403 לאחרים) |
+| GET | <code dir="ltr">/api/vehicles/{licensePlate}</code> | פרטי הרכב ממאגר משרד התחבורה |
 
-### Soft delete
+### מחיקה רכה
 
-Deleting a record only sets `IsDeleted`, `DeletedAt` and `DeletedByUserId`. The row stays in the database for audit,
-and an EF Core global query filter hides it from every query. The UI hides the delete button from technicians,
-but the permission itself is enforced by the API.
+מחיקת טיפול רק מעדכנת את השדות `IsDeleted`, `DeletedAt` ו-`DeletedByUserId`. השורה נשארת במסד הנתונים לצורכי ביקורת,
+ומסנן שאילתות גלובלי של EF Core מסתיר אותה מכל השאילתות. הממשק מסתיר את כפתור המחיקה מטכנאים,
+אך ההרשאה עצמה נאכפת ב-API.
 
-### Login rate limit
+### הגבלת קצב להתחברות
 
-Attempts are counted in memory by the IP address that connects to the API, including successful logins.
-Behind a proxy (such as the Vite dev server) that is the proxy's address, so all its users share one limit.
-In production, configure forwarded headers for the trusted proxy.
+הניסיונות נספרים בזיכרון לפי כתובת ה-IP שמתחברת אל ה-API, כולל התחברויות מוצלחות.
+מאחורי פרוקסי (כמו שרת הפיתוח של Vite) זוהי הכתובת של הפרוקסי, ולכן כל המשתמשים שלו חולקים מכסה אחת.
+בסביבת ייצור יש להגדיר Forwarded Headers עבור הפרוקסי המהימן.
 
-### Unverified vehicles
+### רכבים שלא אומתו
 
-Vehicle details come from the registry. The UI allows typing them in only when the registry is unavailable (502 or 504),
-and not when the plate is not found (404). Such records are saved with `isManuallyEntered: true` and marked in the UI.
+פרטי הרכב מגיעים מהמאגר. הממשק מאפשר להזין אותם ידנית רק כשהמאגר אינו זמין (502 או 504),
+ולא כשמספר הרישוי לא נמצא (404). רשומות כאלה נשמרות עם `isManuallyEntered: true` ומסומנות בממשק.
 
-## Database migrations
+## מיגרציות של מסד הנתונים
+
+<div dir="ltr">
 
 ```powershell
 dotnet tool restore
 cd backend
 dotnet ef migrations add <Name> -o Data/Migrations
 ```
+
+</div>
+
+</div>
